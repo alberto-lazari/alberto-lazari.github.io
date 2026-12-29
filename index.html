@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Alberto Lazari — Games &amp; Technical Programming</title>
+    <meta name="description" content="Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --panel: #f6f7f9;
+        --ink: #171a21;
+        --muted: #565e6d;
+        --line: #e2e5eb;
+        --accent: #0f766e;
+        --accent-ink: #0b5a54;
+        --chip: #eef4f3;
+        --warm-bg: #fdf3e7;
+        --warm-line: #f0dcbf;
+        --warm-ink: #92400e;
+        /* terminal */
+        --term-bg: #0a0d12;
+        --term-panel: #10141c;
+        --term-line: #232b3a;
+        --term-ink: #d7dde8;
+        --term-dim: #8b94a5;
+        --term-green: #4ade80;
+        --tok-kw: #c792ea;
+        --tok-type: #7dd3fc;
+        --tok-str: #fbbf24;
+        --tok-num: #f78c6c;
+        --tok-fn: #82aaff;
+        --gutter: 24px;
+        --column: 920px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      html, body { overflow-x: clip; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: var(--column); margin: 0 auto; padding: 0 24px; }
+      a { color: var(--accent-ink); }
+      a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+      video, img { display: block; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+      }
+      section { scroll-margin-top: 64px; }
+
+      /* ---------- sticky nav over the hero ---------- */
+      .nav {
+        position: fixed; inset: 0 0 auto 0; z-index: 50;
+        transition: background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+        color: #fff; background: transparent;
+      }
+      .nav-inner {
+        max-width: calc(var(--column) + 48px); margin: 0 auto; padding: 14px 24px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .brand {
+        color: inherit; text-decoration: none; font-weight: 700; letter-spacing: -0.01em;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.75), 0 2px 18px rgba(0,0,0,0.55); white-space: nowrap;
+      }
+      .tabs { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
+      .tabs a {
+        position: relative; display: inline-flex; align-items: center;
+        min-height: 38px; padding: 6px 1px;
+        color: inherit; text-decoration: none;
+        font-weight: 600; font-size: 0.95rem;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.75), 0 2px 18px rgba(0,0,0,0.55);
+      }
+      /* Underline is toggled, never animated: a sliding transform could
+         stick mid-animation when the active tab changed while scrolling. */
+      .tabs a::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 3px;
+        background: currentColor; opacity: 0;
+      }
+      /* Hover only where hover exists: on touch, :hover sticks to the
+         last tapped tab and leaves a second, faint underline behind. */
+      @media (hover: hover) {
+        .tabs a:hover::after { opacity: 0.4; }
+      }
+      .tabs a[aria-current="true"]::after { opacity: 1; }
+      .nav.scrolled {
+        background: #ffffff; color: var(--ink);
+        box-shadow: 0 1px 0 var(--line);
+      }
+      .nav.scrolled .brand, .nav.scrolled .tabs a { text-shadow: none; }
+      .nav.scrolled .tabs a[aria-current="true"] { color: var(--accent-ink); }
+
+      /* ---------- 16:9 trailer hero ---------- */
+      .hero {
+        position: relative; width: 100%; aspect-ratio: 16 / 9;
+        max-height: 84svh; background: #101216; overflow: hidden; cursor: pointer;
+      }
+      .hero:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+      .slide {
+        position: absolute; inset: 0; opacity: 0; pointer-events: none;
+        transition: opacity 0.45s ease;
+      }
+      .slide.active { opacity: 1; z-index: 1; }
+      /* Banner shows instantly; the loop fades in only once it can play. */
+      .slide .banner, .slide video {
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      }
+      .slide video { opacity: 0; transition: opacity 0.5s ease; }
+      .slide video.ready { opacity: 1; }
+      /* Ken Burns drift on the active slide; banner and loop share the
+         same animation so the loop fades in already aligned. Paused
+         slides keep their transform while fading out (no snap), and
+         show() restarts the incoming slide's drift. */
+      .slide .banner, .slide video {
+        animation: ken-burns 7s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+        animation-play-state: paused;
+      }
+      .slide:nth-child(even) .banner, .slide:nth-child(even) video {
+        animation-name: ken-burns-alt;
+      }
+      .slide.active .banner, .slide.active video { animation-play-state: running; }
+      @keyframes ken-burns {
+        from { transform: scale(1.03) translate(0.6%, 0.4%); }
+        to { transform: scale(1.13) translate(-0.8%, -0.5%); }
+      }
+      @keyframes ken-burns-alt {
+        from { transform: scale(1.13) translate(-0.8%, 0.5%); }
+        to { transform: scale(1.03) translate(0.6%, -0.4%); }
+      }
+      /* Caption sits directly on the video: no panel, legibility from shadow. */
+      .hero-caption {
+        position: absolute; left: 32px; bottom: 28px; z-index: 3;
+        max-width: calc(100% - 160px);
+      }
+      .hero-title {
+        margin: 0; color: #fff; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700;
+        line-height: 1.02; letter-spacing: -0.02em;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.8), 0 3px 24px rgba(0,0,0,0.65), 0 6px 48px rgba(0,0,0,0.5);
+      }
+      .hero-sub {
+        margin: 8px 0 0; color: #fff; font-size: 1.08rem; font-weight: 500;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.85), 0 2px 16px rgba(0,0,0,0.7);
+      }
+      .view-project {
+        display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+        padding: 4px 0; font-size: 0.92rem; font-weight: 700;
+        color: #fff; text-decoration: underline; text-underline-offset: 4px;
+        text-decoration-thickness: 2px;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.85), 0 2px 16px rgba(0,0,0,0.7);
+      }
+      .hero-caption.pop .hero-title, .hero-caption.pop .hero-sub { animation: caption-in 0.45s cubic-bezier(0.2,0.9,0.25,1) both; }
+      .hero-caption.pop .hero-sub { animation-delay: 0.06s; }
+      @keyframes caption-in {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: none; }
+      }
+      .hero-nav { position: absolute; right: 24px; bottom: 28px; z-index: 4; display: flex; gap: 4px; }
+      /* Discreet round arrows: no border, a small semi-transparent disc
+         inside a generous 44px touch target. */
+      .hero-nav button {
+        position: relative; width: 44px; height: 44px; border: 0; border-radius: 50%;
+        background: transparent; color: #fff; font-size: 0.95rem; cursor: pointer; line-height: 1;
+        display: flex; align-items: center; justify-content: center;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      }
+      .hero-nav button::before {
+        content: ""; position: absolute; inset: 5px; border-radius: 50%;
+        background: rgba(16,18,22,0.32); transition: background 0.2s ease;
+      }
+      .hero-nav button:hover::before, .hero-nav button:focus-visible::before { background: rgba(16,18,22,0.55); }
+      .hero-nav button span { position: relative; }
+
+      /* ---------- shared section styles ---------- */
+      .section { padding: 48px 0 0; }
+      #about { padding-top: 44px; }
+      h2 { font-size: 1.8rem; letter-spacing: -0.01em; margin: 0 0 8px; }
+      .section-sub { color: var(--muted); margin: 0 0 20px; max-width: 640px; }
+      .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
+      .links a {
+        display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px;
+        border: 1px solid var(--line); border-radius: 2px; background: var(--bg);
+        color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+      }
+      .links a:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+      /* ---------- about ---------- */
+      .intro { font-size: 1.25rem; font-weight: 500; line-height: 1.65; margin: 0; max-width: 820px; }
+
+      /* ---------- one tile system for every project ----------
+         Same anatomy in every section: title row (name + tag) at the top,
+         preview in the middle, short description below it, links last.
+         Sections keep their character through flat background color only. */
+      /* Heads and subs keep the reading column; project bands bleed edge to edge. */
+      .inner { max-width: var(--column); margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+      .section-head { display: flex; align-items: baseline; gap: 20px; }
+      .section-head h2 { margin: 0; }
+      .section-head .rule { flex: 1; height: 1px; background: var(--line); align-self: center; }
+      .section-head + .section-sub { margin-top: 10px; }
+      .section-sub.inner { max-width: var(--column); }
+      .tile {
+        display: flex; flex-direction: column;
+        width: min(var(--column), calc(100% - 32px));
+        margin: 12px auto;
+        border: 1px solid var(--line); border-radius: 16px;
+        /* Bottom is tighter than top: the links' own padding and line
+           spacing already add to the visible inset. */
+        padding: 24px 28px 10px;
+        background: #ffffff; scroll-margin-top: 76px;
+      }
+      .tile-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 16px; margin-bottom: 14px;
+      }
+      .tile-date {
+        margin: 0; font-size: 0.88rem; color: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+        white-space: nowrap; flex-shrink: 0; text-align: right;
+      }
+      .tile h3 { margin: 0; font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.01em; min-width: 0; }
+      .tile-preview { border-radius: 0; overflow: hidden; }
+      .tile p.desc { margin: 14px 0 0; max-width: none; font-size: 1.02rem; line-height: 1.6; color: #3d4452; }
+      /* Every project link, every section: same type, same treatment.
+         Only the color adapts where the background demands it. */
+      .tile .card-links {
+        margin-top: 12px; display: flex; flex-wrap: wrap;
+        gap: 8px 20px; font-size: 0.96rem; font-weight: 600;
+      }
+      .tile .card-links a {
+        color: var(--accent-ink); text-decoration: none;
+        text-underline-offset: 4px; padding: 4px 0;
+      }
+      .tile .card-links a:hover { text-decoration: underline; }
+
+      /* Milestone: same tile anatomy as the technical cards, in a soft
+         red tint; red appears only as the title underline, and the
+         aspects are one plain line. */
+      #experience { padding-top: 36px; }
+      .milestone-tile {
+        margin-top: 20px;
+        background: color-mix(in srgb, #c8001e 5%, #ffffff);
+        border-color: color-mix(in srgb, #c8001e 20%, #ffffff);
+        color: var(--ink);
+      }
+      .milestone-tile h3 {
+        text-decoration: underline;
+        text-decoration-color: #b4232e;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 7px;
+        text-decoration-skip-ink: none;
+      }
+      .milestone-preview { background: transparent; padding: 0; }
+      .milestone-areas {
+        list-style: none; margin: 0; padding: 0;
+        display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 2px;
+        font-size: 0.98rem; font-weight: 500; line-height: 1.55; color: #3d4452;
+      }
+      .milestone-areas li:not(:last-child)::after { content: " \00B7"; color: #c98a90; }
+
+      /* Games: same clean anatomy as the technical cards — plain title
+         row, inset square preview, description, links, all at the
+         shared tile spacing. Each card keeps its game's color as a
+         flat tint, accent links, and a colored underline under the
+         title text. Personal cards share the same treatment. */
+      #games { padding-top: 40px; padding-bottom: 36px; }
+      .grid { display: grid; grid-template-columns: 1fr; }
+      .card, .personal-card {
+        --tint: color-mix(in srgb, var(--card-accent, var(--accent)) 13%, #ffffff);
+        --tint-line: color-mix(in srgb, var(--card-accent, var(--accent)) 32%, #ffffff);
+        --card-ink: color-mix(in srgb, var(--card-accent, var(--accent)) 82%, #101216);
+        background: var(--tint); border-color: var(--tint-line);
+      }
+      .card .tile-head h3, .personal-card .tile-head h3 {
+        text-decoration: underline;
+        text-decoration-color: var(--card-accent, var(--accent));
+        text-decoration-thickness: 3px;
+        text-underline-offset: 7px;
+        text-decoration-skip-ink: none;
+      }
+      .card .card-links a, .personal-card .card-links a { color: var(--card-ink); }
+      .card.flash {
+        outline: 3px solid color-mix(in srgb, var(--card-accent, var(--accent)) 60%, #ffffff);
+        outline-offset: -3px;
+      }
+      .card .media { position: relative; aspect-ratio: 16 / 9; background: #101216; }
+      .card .media .card-poster, .card .media video {
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      }
+      /* Poster by default; the loop fades in only while playing. */
+      .card .media video { opacity: 0; transition: opacity 0.35s ease; }
+      .card .media.playing video { opacity: 1; }
+      .play-toggle {
+        position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%;
+        border: 0; padding: 0; background: transparent; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      /* Discreet round play disc: no border, semi-transparent.
+         The toggle itself covers the whole preview, so taps stay easy. */
+      .play-toggle .play-icon {
+        display: flex; align-items: center; justify-content: center;
+        width: 48px; height: 48px; border-radius: 50%;
+        background: rgba(16,18,22,0.42); border: 0;
+        color: #fff; font-size: 0.95rem; line-height: 1; padding-left: 3px;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+        transition: background 0.2s ease, opacity 0.2s ease;
+      }
+      .play-toggle:hover .play-icon, .play-toggle:focus-visible .play-icon { background: rgba(16,18,22,0.65); }
+      .play-toggle:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+      /* While the trailer plays, its native controls need the taps;
+         loops stay tappable through the toggle so a tap pauses them. */
+      .media.playing:has(video[data-kind="trailer"]) .play-toggle { pointer-events: none; }
+      .media.playing .play-toggle .play-icon { opacity: 0; }
+
+      /* Technical: flat dark section, terminal previews. */
+      .tech { background: var(--term-bg); color: var(--term-ink); }
+      .tech-inner { padding: 44px 0 36px; }
+      .tech h2 { color: #f2f5fa; font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .tech h2 .prompt { color: var(--term-green); }
+      .tech .section-head .rule { background: var(--term-line); }
+      .tech .section-sub { color: var(--term-dim); font-size: 0.95rem; line-height: 1.7; }
+      .tech-grid { display: grid; grid-template-columns: 1fr; }
+      .term-card { background: var(--term-panel); border-color: var(--term-line); }
+      .term-card .tile-date { color: var(--term-dim); }
+      .term-card h3 { color: #f2f5fa; font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .term-card h3::before { content: "./"; color: var(--term-green); }
+      .term-card p.desc { color: #a7b0c0; }
+      .term-card pre {
+        margin: 0; padding: 16px; background: #0d1119; flex: 1 1 auto;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.92rem; line-height: 1.65; color: var(--term-ink);
+        white-space: pre; overflow-x: auto;
+        min-height: calc(var(--term-lines, 3) * 1.65em + 32px);
+      }
+      .tok-kw { color: var(--tok-kw); }
+      .tok-type { color: var(--tok-type); }
+      .tok-str { color: var(--tok-str); }
+      .tok-num { color: var(--tok-num); }
+      .tok-fn { color: var(--tok-fn); }
+      .tok-prompt { color: var(--term-green); font-weight: 600; }
+      .tok-hl { background: rgba(74, 222, 128, 0.16); padding: 0 2px; }
+      .cursor {
+        display: inline-block; width: 0.62em; height: 1.05em; margin-left: 2px;
+        background: var(--term-green); vertical-align: text-bottom;
+        animation: blink 1.05s steps(1) infinite;
+      }
+      @keyframes blink { 50% { opacity: 0; } }
+      .term-shot { background: #0d1119; }
+      .term-shot { padding: 16px; }
+      .term-shot img { width: min(480px, 100%); height: auto; aspect-ratio: 888 / 964; margin: 0 auto; }
+      .term-card.qrfuzz pre { font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: break-word; }
+      .term-card pre .tree { color: var(--term-dim); }
+      .term-card .card-links a { color: var(--term-green); }
+      .tech a:focus-visible { outline-color: var(--term-green); }
+
+      /* Personal: same title underline as the games, quieter colors. */
+      .personal-grid { display: grid; grid-template-columns: 1fr; }
+      .personal-card { --card-accent: var(--accent); }
+      .personal-card.warm {
+        --card-accent: #92400e;
+        background: var(--warm-bg); border-color: var(--warm-line);
+      }
+      .personal-card.warm p.desc { color: #4a3a28; }
+      .typst-love { font-size: 0.82em; color: var(--warm-ink); white-space: nowrap; }
+      /* a real page of the booklet PDF */
+      .canzoniere-page {
+        margin: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+        background: #fff8ea; padding: 20px;
+      }
+      .canzoniere-page img {
+        width: min(360px, 100%); height: auto; aspect-ratio: 875 / 1241;
+        border: 1px solid #eadfc6; border-radius: 0;
+        box-shadow: 0 14px 28px -16px rgba(90, 60, 20, 0.45);
+        transform: rotate(-0.6deg); background: #fffdf5;
+      }
+      /* dotfiles install preview */
+      .dot-preview {
+        margin: 0; padding: 16px; flex: 1 1 auto;
+        background: var(--term-bg); color: var(--term-ink);
+        font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; line-height: 1.7;
+        white-space: pre-wrap; overflow-wrap: anywhere;
+        min-height: calc(9 * 1.7em + 32px);
+      }
+      .dot-preview .tok-prompt { color: var(--term-green); font-weight: 600; }
+      .dot-preview .ok { color: var(--term-green); }
+      .dot-preview .tree { color: var(--term-dim); }
+
+      /* Quiet close: a rule, the name, and the three links. No footer band. */
+      .closing {
+        margin-top: 48px; padding-top: 24px; padding-bottom: 44px;
+        border-top: 1px solid var(--line);
+        display: flex; align-items: baseline; justify-content: space-between;
+        flex-wrap: wrap; gap: 10px 24px;
+      }
+      .closing-name { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+      .closing-links {
+        display: flex; flex-wrap: wrap; gap: 8px 20px;
+        margin: 0; padding: 0; list-style: none;
+        font-size: 0.96rem; font-weight: 600;
+      }
+      .closing-links a {
+        color: var(--accent-ink); text-decoration: none;
+        text-underline-offset: 4px; padding: 4px 0;
+      }
+      .closing-links a:hover { text-decoration: underline; }
+
+      @media (max-width: 600px) {
+        :root { --gutter: 18px; }
+        .wrap { padding: 0 18px; }
+        .nav-inner { padding: 10px 14px; gap: 8px; }
+        .brand { font-size: 0.92rem; }
+        .tabs { gap: 14px; }
+        .tabs a { padding: 6px 0; font-size: 0.84rem; }
+        .hero-caption { left: 16px; bottom: 16px; max-width: calc(100% - 108px); }
+        .hero-title { font-size: 1.65rem; }
+        .hero-sub { font-size: 0.88rem; margin-top: 4px; }
+        .view-project { margin-top: 8px; font-size: 0.82rem; }
+        .hero-nav { right: 10px; bottom: 10px; }
+        .section { padding-top: 36px; }
+        .tile { width: calc(100% - 24px); margin: 10px auto; padding: 20px 18px 8px; }
+        .tile h3 { font-size: 1.25rem; }
+        .tile-head { gap: 10px; }
+        .tile-date { font-size: 0.78rem; }
+        .section-head { gap: 12px; }
+        #experience { padding-top: 32px; }
+        #games { padding-top: 36px; }
+        .tech-inner { padding-top: 36px; }
+        .term-card pre { font-size: 0.78rem; padding: 14px 12px; }
+        .term-card.qrfuzz pre { font-size: 0.72rem; min-height: calc(6 * 1.65em + 28px); }
+        .dot-preview { font-size: 0.74rem; padding: 14px; }
+        .canzoniere-page img { width: min(300px, 100%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .slide { transition: none; }
+        .slide .banner, .slide video { animation: none; }
+        .hero-caption.pop .hero-title, .hero-caption.pop .hero-sub { animation: none; }
+        .cursor { animation: none; }
+        .card, .nav { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <div class="nav-inner">
+        <a class="brand" href="#top">Alberto Lazari</a>
+        <ul class="tabs">
+          <li><a href="#about" data-tab="about">About</a></li>
+          <li><a href="#games" data-tab="games">Games</a></li>
+          <li><a href="#technical" data-tab="technical">Technical</a></li>
+          <li><a href="#personal" data-tab="personal">Personal</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="hero" id="top" tabindex="0" aria-label="Game trailers. Activate to view the current project; use the arrow keys to change slide.">
+      <h1 class="sr-only">Alberto Lazari — Games &amp; Technical Programming</h1>
+      <div class="slide active" data-title="Project Prism" data-target="game-project-prism" data-sub="Turn-based JRPG · lead programmer">
+        <img class="banner" src="assets/project-prism-poster.jpg" alt="" fetchpriority="high" />
+        <video data-src="assets/project-prism-loop.mp4" muted loop playsinline preload="none" aria-label="Project Prism gameplay"></video>
+      </div>
+      <div class="slide" data-title="Tower Hop" data-target="game-tower-hop" data-sub="3D platformer in Unreal C++">
+        <img class="banner" src="assets/tower-hop-poster.jpg" alt="" loading="lazy" />
+        <video data-src="assets/tower-hop-loop.mp4" muted loop playsinline preload="none" aria-label="Tower Hop gameplay"></video>
+      </div>
+      <div class="slide" data-title="Still Waiting" data-target="game-still-waiting" data-sub="Stack café objects while the pie bakes">
+        <img class="banner" src="assets/still-waiting-poster.jpg" alt="" loading="lazy" />
+        <video data-src="assets/still-waiting-loop.mp4" muted loop playsinline preload="none" aria-label="Still Waiting gameplay"></video>
+      </div>
+      <div class="slide" data-title="Fruit Basket" data-target="game-fruit-basket" data-sub="Gesture throwing in mixed reality">
+        <img class="banner" src="assets/fruit-basket-poster.jpg" alt="" loading="lazy" />
+        <video data-src="assets/fruit-basket-loop.mp4" muted loop playsinline preload="none" aria-label="Fruit Basket gesture throwing"></video>
+      </div>
+      <div class="slide" data-title="Qubes" data-target="game-qubes" data-sub="Replicated physics over LAN">
+        <img class="banner" src="assets/qubes-poster.jpg" alt="" loading="lazy" />
+        <video data-src="assets/qubes-loop.mp4" muted loop playsinline preload="none" aria-label="Qubes networking gameplay"></video>
+      </div>
+      <div class="slide" data-title="Pang" data-target="game-pang" data-sub="The arcade classic, mobile-first">
+        <img class="banner" src="assets/pang-poster.jpg" alt="" loading="lazy" />
+        <video data-src="assets/pang-loop.mp4" muted loop playsinline preload="none" aria-label="Pang gameplay"></video>
+      </div>
+      <div class="slide" data-title="Arkanoid" data-target="game-arkanoid" data-sub="OpenGL from scratch, no engine">
+        <img class="banner" src="assets/arkanoid-poster.jpg" alt="" loading="lazy" />
+        <video data-src="assets/arkanoid-loop.mp4" muted loop playsinline preload="none" aria-label="Arkanoid gameplay"></video>
+      </div>
+      <div class="hero-caption" id="hero-caption">
+        <p class="hero-title" id="hero-title">Project Prism</p>
+        <p class="hero-sub" id="hero-sub">Turn-based JRPG · lead programmer</p>
+        <a class="view-project" id="view-project" href="#game-project-prism">View project</a>
+      </div>
+      <div class="hero-nav">
+        <button type="button" id="prev" aria-label="Previous game"><span aria-hidden="true">&#8592;</span></button>
+        <button type="button" id="next" aria-label="Next game"><span aria-hidden="true">&#8594;</span></button>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <section class="section" id="about" aria-labelledby="about-heading">
+          <h2 id="about-heading" class="intro">Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer.</h2>
+          <ul class="links">
+            <li><a href="https://github.com/alberto-lazari" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/alberto-lazari/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://alberto-lazari.itch.io/" target="_blank" rel="noopener">itch.io</a></li>
+          </ul>
+
+        </section>
+      </div>
+
+      <section class="section" id="experience" aria-labelledby="experience-heading">
+          <div class="section-head inner">
+            <h2 id="experience-heading">Professional experience</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+
+          <article class="tile milestone-tile">
+            <div class="tile-head">
+              <h3>Milestone</h3>
+              <p class="tile-date">2026</p>
+            </div>
+            <div class="tile-preview milestone-preview">
+              <ul class="milestone-areas">
+                <li>Menu UI</li>
+                <li>Online player-profile sync</li>
+                <li>HUD</li>
+                <li>Cross-project photo mode</li>
+                <li>Networked gameplay modes</li>
+              </ul>
+            </div>
+            <p class="desc">
+              Game Programmer on an unannounced AA title in Unreal Engine C++20.
+            </p>
+          </article>
+      </section>
+
+      <section class="section" id="games" aria-labelledby="games-heading">
+          <div class="section-head inner">
+            <h2 id="games-heading">Games</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <p class="section-sub inner">Most playable in the browser or on itch.io, with source on GitHub.</p>
+
+          <div class="grid">
+            <article class="tile card" id="game-project-prism" style="--card-accent:#6d28d9">
+              <div class="tile-head">
+                <h3>Project Prism</h3>
+                <p class="tile-date">Jun–Dec 2025</p>
+              </div>
+              <div class="media tile-preview">
+                <img class="card-poster" src="assets/project-prism-poster.jpg" alt="" loading="lazy" />
+                <video class="card-video" data-kind="trailer" data-src="assets/project-prism-trailer.mp4" playsinline preload="none" aria-label="Project Prism trailer"></video>
+                <button type="button" class="play-toggle" aria-label="Play the Project Prism trailer"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
+              </div>
+              <p class="desc">
+                  A six-person, six-month Unreal JRPG with turn-based combat
+                  and quick-time events. As lead programmer I built combat,
+                  effects timing, and UI polish, and guided the team in
+                  adopting merge-request code reviews.
+              </p>
+              <p class="card-links">
+                  <a href="https://www.youtube.com/watch?v=4JyViuOKCtk" target="_blank" rel="noopener">Watch on YouTube</a>
+                </p>
+            </article>
+
+            <article class="tile card" id="game-tower-hop" style="--card-accent:#0369a1">
+              <div class="tile-head">
+                <h3>Tower Hop</h3>
+                <p class="tile-date">2025</p>
+              </div>
+              <div class="media tile-preview">
+                <img class="card-poster" src="assets/tower-hop-poster.jpg" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/tower-hop-loop.mp4" muted loop playsinline preload="none" aria-label="Tower Hop gameplay"></video>
+                <button type="button" class="play-toggle" aria-label="Play the Tower Hop preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
+              </div>
+              <p class="desc">
+                  A small 3D platformer about climbing a tower, hopping
+                  between platforms and collecting coins and hearts along
+                  the way. Built in Unreal Engine.
+              </p>
+              <p class="card-links">
+                  <a href="https://alberto-lazari.itch.io/tower-hop" target="_blank" rel="noopener">itch.io</a>
+                  <a href="https://github.com/alberto-lazari/TowerHop" target="_blank" rel="noopener">GitHub</a>
+                </p>
+            </article>
+
+            <article class="tile card" id="game-still-waiting" style="--card-accent:#b45309">
+              <div class="tile-head">
+                <h3>Still Waiting</h3>
+                <p class="tile-date">Aug–Sep 2025</p>
+              </div>
+              <div class="media tile-preview">
+                <img class="card-poster" src="assets/still-waiting-poster.jpg" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/still-waiting-loop.mp4" muted loop playsinline preload="none" aria-label="Still Waiting gameplay"></video>
+                <button type="button" class="play-toggle" aria-label="Play the Still Waiting preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
+              </div>
+              <p class="desc">
+                  While the cherry pie bakes, stack café objects into the
+                  tallest tower you can. Physics grabbing, spring
+                  stabilization, and live height tracking.
+              </p>
+              <p class="card-links">
+                  <a href="https://alberto-lazari.itch.io/still-waiting" target="_blank" rel="noopener">Play in browser</a>
+                  <a href="https://github.com/alberto-lazari/still-waiting" target="_blank" rel="noopener">GitHub</a>
+                </p>
+            </article>
+
+            <article class="tile card" id="game-fruit-basket" style="--card-accent:#15803d">
+              <div class="tile-head">
+                <h3>Fruit Basket</h3>
+                <p class="tile-date">Mar–Apr 2025</p>
+              </div>
+              <div class="media tile-preview">
+                <img class="card-poster" src="assets/fruit-basket-poster.jpg" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/fruit-basket-loop.mp4" muted loop playsinline preload="none" aria-label="Fruit Basket gesture throwing" style="object-position: center 30%"></video>
+                <button type="button" class="play-toggle" aria-label="Play the Fruit Basket preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
+              </div>
+              <p class="desc">
+                  My first game: throw fruit with hand gestures in a
+                  photogrammetry reconstruction of a real room. Built in Unity
+                  for mixed reality.
+              </p>
+              <p class="card-links">
+                  <a href="https://alberto-lazari.itch.io/fruit-basket" target="_blank" rel="noopener">Play in browser</a>
+                  <a href="https://github.com/alberto-lazari/fruit-basket" target="_blank" rel="noopener">GitHub</a>
+                </p>
+            </article>
+
+            <article class="tile card" id="game-qubes" style="--card-accent:#b91c1c">
+              <div class="tile-head">
+                <h3>Qubes</h3>
+                <p class="tile-date">Nov 2025</p>
+              </div>
+              <div class="media tile-preview">
+                <img class="card-poster" src="assets/qubes-poster.jpg" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/qubes-loop.mp4" muted loop playsinline preload="none" aria-label="Qubes networking gameplay"></video>
+                <button type="button" class="play-toggle" aria-label="Play the Qubes preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
+              </div>
+              <p class="desc">
+                  Rolling cubes attract smaller qublets in a small Unreal
+                  networking project. Physics input is replicated, and LAN
+                  sessions host themselves.
+              </p>
+              <p class="card-links">
+                  <a href="https://alberto-lazari.itch.io/qubes" target="_blank" rel="noopener">itch.io</a>
+                  <a href="https://github.com/alberto-lazari/qubes" target="_blank" rel="noopener">GitHub</a>
+                </p>
+            </article>
+
+            <article class="tile card" id="game-pang" style="--card-accent:#be185d">
+              <div class="tile-head">
+                <h3>Pang</h3>
+                <p class="tile-date">May–Jul 2025</p>
+              </div>
+              <div class="media tile-preview">
+                <img class="card-poster" src="assets/pang-poster.jpg" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/pang-loop.mp4" muted loop playsinline preload="none" aria-label="Pang gameplay"></video>
+                <button type="button" class="play-toggle" aria-label="Play the Pang preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
+              </div>
+              <p class="desc">
+                  The arcade classic rebuilt in Unity with mobile-first touch
+                  controls. Three stages, everything from player controller to
+                  UI built from scratch.
+              </p>
+              <p class="card-links">
+                  <a href="https://alberto-lazari.itch.io/pang" target="_blank" rel="noopener">Play in browser</a>
+                  <a href="https://github.com/alberto-lazari/pang" target="_blank" rel="noopener">GitHub</a>
+                </p>
+            </article>
+
+            <article class="tile card" id="game-arkanoid" style="--card-accent:#4338ca">
+              <div class="tile-head">
+                <h3>Arkanoid</h3>
+                <p class="tile-date">Aug 2025</p>
+              </div>
+              <div class="media tile-preview">
+                <img class="card-poster" src="assets/arkanoid-poster.jpg" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/arkanoid-loop.mp4" muted loop playsinline preload="none" aria-label="Arkanoid gameplay"></video>
+                <button type="button" class="play-toggle" aria-label="Play the Arkanoid preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
+              </div>
+              <p class="desc">
+                  The arcade classic rebuilt from scratch in OpenGL and C++20 —
+                  no engine. The WebGL build plays in the browser.
+              </p>
+              <p class="card-links">
+                  <a href="https://alberto-lazari.itch.io/arkanoid" target="_blank" rel="noopener">Play in browser</a>
+                  <a href="https://github.com/alberto-lazari/arkanoid" target="_blank" rel="noopener">GitHub</a>
+                </p>
+            </article>
+          </div>
+      </section>
+
+      <section class="tech" id="technical" aria-labelledby="technical-heading">
+        <div class="tech-inner">
+          <div class="section-head inner">
+            <h2 id="technical-heading"><span class="prompt" aria-hidden="true">$</span> technical-programming</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <p class="section-sub inner">Libraries, tools, and other programming projects that aren't games. There isn't much to show in a video, so here's a bit of code from each instead.</p>
+
+          <div class="tech-grid">
+            <article class="tile term-card">
+              <div class="tile-head">
+                <h3>grain</h3>
+                <p class="tile-date">Aug 2025</p>
+              </div>
+              <pre class="type-me tile-preview" style="--term-lines:6"><code><span class="tok-kw">struct</span> <span class="tok-type">Wheat</span> : <span class="tok-hl">grain::<span class="tok-type">Grain</span></span> {
+    <span class="tok-kw">float</span> weight;
+};
+
+<span class="tok-kw">auto</span>* w = <span class="tok-hl"><span class="tok-kw">new</span> <span class="tok-type">Wheat</span></span>{<span class="tok-num">1.5f</span>};
+<span class="tok-kw">delete</span> w;</code></pre>
+              <p class="desc">A small C++ library for working with lots of tiny objects efficiently, organized around a granary metaphor of sacks, handfuls, and grains.</p>
+              <p class="card-links">
+                <a href="https://github.com/alberto-lazari/grain" target="_blank" rel="noopener">GitHub</a>
+              </p>
+            </article>
+
+            <article class="tile term-card">
+              <div class="tile-head">
+                <h3>libreflect</h3>
+                <p class="tile-date">Jun–Aug 2025</p>
+              </div>
+              <pre class="type-me tile-preview" style="--term-lines:11"><code><span class="tok-kw">struct</span> <span class="tok-type">Tweet</span> {
+    <span class="tok-hl"><span class="tok-fn">REFLECT</span>(<span class="tok-type">Tweet</span>,
+        <span class="tok-fn">FIELD</span>(text)
+        <span class="tok-fn">FIELD</span>(likes))</span>;
+
+    std::<span class="tok-type">string</span> text;
+    <span class="tok-kw">int</span> likes;
+};
+
+<span class="tok-kw">auto</span>* likes = reflect::<span class="tok-type">Struct</span>&lt;<span class="tok-type">Tweet</span>&gt;()
+    -&gt;<span class="tok-hl"><span class="tok-fn">getField</span>(<span class="tok-str">"likes"</span>)</span>
+    -&gt;<span class="tok-fn">get</span>&lt;<span class="tok-kw">int</span>&gt;(&amp;tweet);</code></pre>
+              <p class="desc">Reflection for C++: declare fields once with a macro, then look them up and access them by name at runtime.</p>
+              <p class="card-links">
+                <a href="https://github.com/alberto-lazari/libreflect" target="_blank" rel="noopener">GitHub</a>
+              </p>
+            </article>
+
+            <article class="tile term-card">
+              <div class="tile-head">
+                <h3>contx</h3>
+                <p class="tile-date">2025</p>
+              </div>
+              <pre class="type-me tile-preview" style="--term-lines:3"><code><span class="tok-prompt">$</span> <span class="tok-hl">contx unreal</span>
+<span class="tok-hl"><span class="tok-prompt">[unreal] $</span></span> build
+<span class="tok-hl"><span class="tok-prompt">[unreal] $</span></span> ue</code></pre>
+              <p class="desc">Shell contexts for each project: enter a context, work with its commands and environment, then exit and nothing leaks into your shell.</p>
+              <p class="card-links">
+                <a href="https://github.com/alberto-lazari/contx" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://github.com/alberto-lazari/.dotfiles" target="_blank" rel="noopener">.dotfiles</a>
+              </p>
+            </article>
+
+            <article class="tile term-card qrfuzz">
+              <div class="tile-head">
+                <h3>qrfuzz</h3>
+                <p class="tile-date">Jan–Feb 2024</p>
+              </div>
+              <pre class="type-me tile-preview" style="--term-lines:5"><code><span class="tok-prompt">$</span> bin/<span class="tok-hl">qrfuzz discord</span>
+<span class="tree">[bin/qrfuzz]</span> Starting video stream to virtual camera
+<span class="tree">[bin/qrfuzz]</span> Starting Appium server
+<span class="tree">[bin/qrfuzz]</span> Starting Android emulator
+<span class="tree">[bin/qrfuzz]</span> Starting fuzzing tests</code></pre>
+              <p class="desc">Fuzzes mobile apps by streaming malicious QR codes to a virtual webcam in an Android emulator.</p>
+              <p class="card-links">
+                <a href="https://github.com/alberto-lazari/qrfuzz" target="_blank" rel="noopener">GitHub</a>
+              </p>
+            </article>
+
+            <article class="tile term-card wide">
+              <div class="tile-head">
+                <h3>fmod-launchpad</h3>
+                <p class="tile-date">Jul 2025</p>
+              </div>
+              <div class="term-shot tile-preview">
+                <img src="assets/fmod-launchpad-screenshot.jpg" width="888" height="964" alt="fmod-launchpad terminal mixer showing channels, volumes, pans, and sound triggers" />
+              </div>
+              <p class="desc">A terminal mixer over FMOD&rsquo;s low-level API, wrapped in RAII, with channels, volumes, pans, and sound triggers in one view.</p>
+              <p class="card-links">
+                <a href="https://github.com/alberto-lazari/fmod-launchpad" target="_blank" rel="noopener">GitHub</a>
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section personal" id="personal" aria-labelledby="personal-heading">
+          <div class="section-head inner">
+            <h2 id="personal-heading">Personal</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <p class="section-sub inner">Smaller things I keep for myself.</p>
+          <div class="personal-grid">
+            <article class="tile personal-card warm">
+              <div class="tile-head">
+                <h3>Canzoniere</h3>
+                <p class="tile-date">2025–2026</p>
+              </div>
+              <figure class="canzoniere-page tile-preview">
+                <img src="assets/canzoniere-page.jpg" width="875" height="1241" alt="A page from the real songbook PDF: Take Me Home, Country Roads by John Denver, with chords above the lyrics" />
+              </figure>
+              <p class="desc">
+                I play guitar, and around a campfire is where it matters most,
+                so I typeset a 65-song A5 songbook in Typst
+                <span class="typst-love">(&#9829; Typst)</span>, chords laid
+                out exactly how I want to read them in firelight.
+              </p>
+              <p class="card-links">
+                <a href="https://github.com/alberto-lazari/canzoniere-me2" target="_blank" rel="noopener">GitHub</a>
+              </p>
+            </article>
+            <article class="tile personal-card">
+              <div class="tile-head">
+                <h3>.dotfiles</h3>
+                <p class="tile-date">since 2021</p>
+              </div>
+              <pre class="dot-preview type-me tile-preview" aria-label="Installing the dotfiles"><code><span class="tok-prompt">$</span> ./install
+<span class="ok">[+]</span> Creating link: ~/.config/<wbr>nvim/<wbr>init.vim
+<span class="ok">[+]</span> Dotfiles installed for 6 programs:
+<span class="tree"> ├──</span> nvim
+<span class="tree"> ├──</span> zsh
+<span class="tree"> ├──</span> alacritty
+<span class="tree"> ├──</span> qtile
+<span class="tree"> ├──</span> contx
+<span class="tree"> └──</span> wezterm</code></pre>
+              <p class="desc">
+                My setup across macOS and Linux utilities, with a custom
+                install script and libraries that link every program&rsquo;s
+                configuration into place.
+              </p>
+              <p class="card-links">
+                <a href="https://github.com/alberto-lazari/.dotfiles" target="_blank" rel="noopener">GitHub</a>
+              </p>
+            </article>
+          </div>
+      </section>
+
+      <div class="closing inner">
+        <p class="closing-name">Alberto Lazari</p>
+        <ul class="closing-links">
+          <li><a href="https://github.com/alberto-lazari" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/alberto-lazari/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://alberto-lazari.itch.io/" target="_blank" rel="noopener">itch.io</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var conn = navigator.connection || {};
+        /* Bad connection or reduced motion: banners only, no video bytes. */
+        var postersOnly = reduced || !!conn.saveData ||
+          /(^|-)2g$/.test(conn.effectiveType || "");
+
+        function ensureLoaded(video, force) {
+          if (!video || (postersOnly && !force) || !video.dataset.src || video.dataset.loaded) return;
+          video.dataset.loaded = "1";
+          video.preload = "auto";
+          video.src = video.dataset.src;
+          video.load();
+        }
+        /* One video at a time on the whole page: starting one pauses the rest. */
+        function pauseOthers(video) {
+          document.querySelectorAll("video").forEach(function (v) {
+            if (v !== video && !v.paused) v.pause();
+          });
+        }
+        function playVideo(video, force) {
+          if (!video || (postersOnly && !force)) return;
+          pauseOthers(video);
+          var p = video.play();
+          if (p) p.catch(function () {});
+        }
+
+        /* ---------- nav: transparent over hero, solid after ---------- */
+        var nav = document.getElementById("nav");
+        var hero = document.getElementById("top");
+        function onScroll() {
+          nav.classList.toggle("scrolled", window.scrollY > hero.offsetHeight - 72);
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        onScroll();
+
+        /* ---------- nav tabs: active section from scroll position ----------
+           Recomputed from scratch on every scroll, so it can never stick:
+           the active tab is the last section whose top has passed a line
+           40% down the viewport (none while still over the hero). */
+        var tabSections = ["about", "games", "technical", "personal"].map(function (id) {
+          return {
+            el: document.getElementById(id),
+            link: document.querySelector('.tabs a[data-tab="' + id + '"]')
+          };
+        }).filter(function (s) { return s.el && s.link; });
+        var tabTicking = false;
+        function updateTabs() {
+          tabTicking = false;
+          var line = window.scrollY + window.innerHeight * 0.4;
+          var active = null;
+          tabSections.forEach(function (s) {
+            if (s.el.getBoundingClientRect().top + window.scrollY <= line) active = s;
+          });
+          tabSections.forEach(function (s) {
+            if (s === active) s.link.setAttribute("aria-current", "true");
+            else s.link.removeAttribute("aria-current");
+          });
+        }
+        function requestTabUpdate() {
+          if (!tabTicking) {
+            tabTicking = true;
+            requestAnimationFrame(updateTabs);
+          }
+        }
+        window.addEventListener("scroll", requestTabUpdate, { passive: true });
+        window.addEventListener("resize", requestTabUpdate);
+        updateTabs();
+
+        /* ---------- 16:9 trailer hero: banner first, loop fades in ---------- */
+        var DURATION = 2600;
+        var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+        var caption = document.getElementById("hero-caption");
+        var titleEl = document.getElementById("hero-title");
+        var subEl = document.getElementById("hero-sub");
+        var current = 0;
+        var paused = false;
+        var heroVisible = true;
+        var timer = null;
+
+        slides.forEach(function (slide) {
+          var video = slide.querySelector("video");
+          video.addEventListener("canplay", function () {
+            video.classList.add("ready");
+            if (slide.classList.contains("active") && heroVisible && !document.hidden) {
+              playVideo(video);
+            }
+          });
+        });
+
+        function show(i) {
+          current = (i + slides.length) % slides.length;
+          slides.forEach(function (slide, j) {
+            var video = slide.querySelector("video");
+            slide.classList.toggle("active", j === current);
+            if (j !== current && video) video.pause();
+          });
+          /* Restart the Ken Burns drift for the incoming slide. */
+          slides[current].querySelectorAll(".banner, video").forEach(function (el) {
+            el.style.animation = "none";
+            void el.offsetWidth;
+            el.style.animation = "";
+          });
+          /* Load only this slide and preload the next; the rest wait. */
+          ensureLoaded(slides[current].querySelector("video"));
+          ensureLoaded(slides[(current + 1) % slides.length].querySelector("video"));
+          if (heroVisible && !document.hidden) {
+            playVideo(slides[current].querySelector("video"));
+          }
+          var s = slides[current];
+          titleEl.textContent = s.getAttribute("data-title");
+          document.getElementById("view-project").setAttribute("href", "#" + s.getAttribute("data-target"));
+          subEl.textContent = s.getAttribute("data-sub");
+          caption.classList.remove("pop");
+          void caption.offsetWidth;
+          caption.classList.add("pop");
+          restart();
+        }
+
+        function restart() {
+          if (timer) clearTimeout(timer);
+          if (reduced) return;
+          timer = setTimeout(function () {
+            if (!paused && heroVisible && !document.hidden) show(current + 1);
+            else restart();
+          }, DURATION);
+        }
+
+        document.getElementById("prev").addEventListener("click", function () { show(current - 1); });
+        document.getElementById("next").addEventListener("click", function () { show(current + 1); });
+        hero.addEventListener("mouseenter", function () { paused = true; });
+        hero.addEventListener("mouseleave", function () { paused = false; });
+        hero.addEventListener("focusin", function () { paused = true; });
+        hero.addEventListener("focusout", function () { paused = false; });
+
+        var touchX = null;
+        var swipedAt = 0;
+        hero.addEventListener("touchstart", function (e) {
+          touchX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        hero.addEventListener("touchend", function (e) {
+          if (touchX === null) return;
+          var dx = e.changedTouches[0].clientX - touchX;
+          touchX = null;
+          if (Math.abs(dx) > 48) {
+            swipedAt = Date.now();
+            show(current + (dx < 0 ? 1 : -1));
+          }
+        }, { passive: true });
+
+        /* Tapping the slide goes to that game's box; arrows/swipe only change slides. */
+        function goToCurrentProject() {
+          var target = document.getElementById(slides[current].getAttribute("data-target"));
+          if (!target) return;
+          target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          target.classList.add("flash");
+          setTimeout(function () { target.classList.remove("flash"); }, 1600);
+        }
+        document.getElementById("view-project").addEventListener("click", function (e) {
+          e.preventDefault();
+          goToCurrentProject();
+        });
+        hero.addEventListener("click", function (e) {
+          if (e.target.closest("button, a")) return;
+          if (Date.now() - swipedAt < 400) return;
+          goToCurrentProject();
+        });
+        hero.addEventListener("keydown", function (e) {
+          if (e.target.closest("button, a")) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            goToCurrentProject();
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            show(current + 1);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            show(current - 1);
+          }
+        });
+
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              heroVisible = entry.isIntersecting;
+              var video = slides[current].querySelector("video");
+              if (heroVisible && !document.hidden) playVideo(video);
+              else if (video) video.pause();
+            });
+          }, { threshold: 0.15 }).observe(hero);
+        }
+
+        document.addEventListener("visibilitychange", function () {
+          var video = slides[current].querySelector("video");
+          if (document.hidden) { if (video) video.pause(); }
+          else if (heroVisible) playVideo(video);
+        });
+
+        show(0);
+
+        /* ---------- game cards: poster first, play on demand ---------- */
+        var cardVideos = Array.prototype.slice.call(document.querySelectorAll("video.card-video"));
+
+        function stopCard(video) {
+          var media = video.closest(".media");
+          if (media) media.classList.remove("playing");
+          if (!video.paused) video.pause();
+          if (video.dataset.kind === "trailer") video.removeAttribute("controls");
+        }
+
+        cardVideos.forEach(function (video) {
+          var media = video.closest(".media");
+          var toggle = media.querySelector(".play-toggle");
+          var playLabel = toggle.getAttribute("aria-label");
+          toggle.addEventListener("click", function () {
+            if (media.classList.contains("playing")) {
+              stopCard(video);
+              toggle.setAttribute("aria-label", playLabel);
+              return;
+            }
+            toggle.setAttribute("aria-label", playLabel.replace("Play", "Pause"));
+            /* An explicit tap plays even on Save-Data / reduced motion. */
+            ensureLoaded(video, true);
+            media.classList.add("playing");
+            if (video.dataset.kind === "trailer") video.setAttribute("controls", "");
+            playVideo(video, true);
+          });
+          /* Native trailer pause keeps its controls; loops return to poster. */
+          video.addEventListener("pause", function () {
+            if (video.dataset.kind !== "trailer") {
+              media.classList.remove("playing");
+              toggle.setAttribute("aria-label", playLabel);
+            }
+          });
+          video.addEventListener("ended", function () { stopCard(video); });
+        });
+
+        if ("IntersectionObserver" in window) {
+          var cardObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) stopCard(entry.target);
+            });
+          }, { threshold: 0 });
+          cardVideos.forEach(function (v) { cardObserver.observe(v); });
+        }
+
+        /* ---------- terminal typing ---------- */
+        var pres = Array.prototype.slice.call(document.querySelectorAll("pre.type-me"));
+
+        function addCursor(pre) {
+          var cursor = document.createElement("span");
+          cursor.className = "cursor";
+          cursor.setAttribute("aria-hidden", "true");
+          pre.appendChild(cursor);
+        }
+
+        function typePre(pre) {
+          var walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT);
+          var nodes = [];
+          var total = 0;
+          var node;
+          while ((node = walker.nextNode())) {
+            nodes.push({ node: node, text: node.nodeValue, start: total });
+            total += node.nodeValue.length;
+            node.nodeValue = "";
+          }
+          addCursor(pre);
+          /* Constant pace (~50 chars/sec) with a breath at each line end,
+             so long lines read as naturally as short ones. */
+          var fullText = nodes.map(function (e) { return e.text; }).join("");
+          var times = [];
+          var t = 0;
+          for (var i = 0; i < fullText.length; i++) {
+            t += 20;
+            if (fullText[i] === "\n") t += 180;
+            times.push(t);
+          }
+          var startTime = null;
+          function frame(now) {
+            if (startTime === null) startTime = now;
+            var elapsed = now - startTime;
+            var shown = 0;
+            while (shown < total && times[shown] <= elapsed) shown++;
+            nodes.forEach(function (entry) {
+              var count = Math.max(0, Math.min(entry.text.length, shown - entry.start));
+              if (entry.node.nodeValue.length !== count) {
+                entry.node.nodeValue = entry.text.slice(0, count);
+              }
+            });
+            if (shown < total) requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        }
+
+        if (reduced || !("IntersectionObserver" in window)) {
+          pres.forEach(addCursor);
+        } else {
+          var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                observer.unobserve(entry.target);
+                typePre(entry.target);
+              }
+            });
+          }, { threshold: 0.3 });
+          pres.forEach(function (pre) { observer.observe(pre); });
+        }
+      })();
+    </script>
+  </body>
+</html>
