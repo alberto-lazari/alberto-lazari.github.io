@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="data:," />
-    <title>Alberto Lazari — Games &amp; Technical Programming</title>
-    <meta name="description" content="Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer." />
-    <meta property="og:title" content="Alberto Lazari — Games &amp; Technical Programming" />
-    <meta property="og:description" content="Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Cpath d='M18 48 L32 16 L46 48 M23.5 36 H40.5' stroke='%23171a21' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <title>Alberto Lazari</title>
+    <meta name="description" content="Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer" />
+    <meta property="og:title" content="Alberto Lazari" />
+    <meta property="og:description" content="Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alberto-lazari.github.io/" />
     <meta property="og:image" content="https://alberto-lazari.github.io/assets/og-preview.jpg" />
@@ -25,11 +25,8 @@
         --ink: #171a21;
         --muted: #565e6d;
         --line: #e2e5eb;
-        --accent: #0f766e;
-        --accent-ink: #0b5a54;
-        --chip: #eef4f3;
-        --warm-bg: #fdf3e7;
-        --warm-line: #f0dcbf;
+        --accent: #356b2f;
+        --accent-ink: #2b5a27;
         --warm-ink: #92400e;
         /* terminal */
         --term-bg: #0a0d12;
@@ -194,21 +191,25 @@
       #about { padding-top: 44px; }
       h2 { font-size: 1.8rem; letter-spacing: -0.01em; margin: 0 0 8px; }
       .section-sub { color: var(--muted); margin: 0 0 20px; max-width: 640px; }
-      .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
-      .links a {
-        display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px;
-        border: 1px solid var(--line); border-radius: 2px; background: var(--bg);
-        color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+      /* About links use the footer link style exactly. */
+      .links {
+        display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 0; padding: 0;
+        list-style: none; font-size: 0.96rem; font-weight: 600;
       }
-      .links a:hover { border-color: var(--accent); color: var(--accent-ink); }
+      .links a {
+        color: var(--accent-ink); text-decoration: none;
+        text-underline-offset: 4px; padding: 4px 0;
+      }
+      .links a:hover { text-decoration: underline; }
 
       /* ---------- about ---------- */
       .intro { font-size: 1.25rem; font-weight: 500; line-height: 1.65; margin: 0; max-width: 820px; }
 
       /* ---------- one tile system for every project ----------
-         Same anatomy in every section: title row (name + tag) at the top,
-         preview in the middle, short description below it, links last.
-         Sections keep their character through flat background color only. */
+         Same anatomy in every section. Light cards put the preview flush
+         at the very top, then the title row (name + date), short
+         description, and links. Technical cards keep the title
+         first, above their terminal preview. */
       /* Heads and subs keep the reading column; project bands bleed edge to edge. */
       .inner { max-width: var(--column); margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); }
       .section-head { display: flex; align-items: baseline; gap: 20px; }
@@ -250,52 +251,71 @@
       }
       .tile .card-links a:hover { text-decoration: underline; }
 
-      /* Milestone: same tile anatomy as the technical cards, in a soft
-         red tint; red appears only as the title underline, and the
-         aspects are one plain line. */
-      #experience { padding-top: 36px; }
-      .milestone-tile {
-        margin-top: 20px;
-        background: color-mix(in srgb, #c8001e 5%, #ffffff);
-        border-color: color-mix(in srgb, #c8001e 20%, #ffffff);
-        color: var(--ink);
+      /* Light cards (Milestone, Games, Personal): neutral white surface,
+         hairline border, one light fixed shadow. Each project's color
+         lives only in the accents — title, the thin separator under the
+         title row, and links. Dates and body text stay neutral. */
+      .card, .personal-card, .milestone-tile {
+        --card-ink: color-mix(in srgb, var(--card-accent, var(--accent)) 90%, #101216);
+        background: #ffffff; border-color: var(--line);
+        box-shadow: 0 1px 2px rgba(23, 26, 33, 0.04), 0 10px 28px -16px rgba(23, 26, 33, 0.16);
       }
-      .milestone-tile h3 {
-        text-decoration: underline;
-        text-decoration-color: #b4232e;
-        text-decoration-thickness: 3px;
-        text-underline-offset: 7px;
-        text-decoration-skip-ink: none;
+      .card .tile-head h3, .personal-card .tile-head h3, .milestone-tile .tile-head h3 {
+        color: var(--card-ink);
       }
-      .milestone-preview { background: transparent; padding: 0; }
-      .milestone-areas {
-        list-style: none; margin: 0; padding: 0;
-        display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 2px;
-        font-size: 0.98rem; font-weight: 500; line-height: 1.55; color: #3d4452;
-      }
-      .milestone-areas li:not(:last-child)::after { content: " \00B7"; color: #c98a90; }
-
-      /* Games: same clean anatomy as the technical cards — plain title
-         row, inset square preview, description, links, all at the
-         shared tile spacing. Each card keeps its game's color as a
-         flat tint, accent links, and a colored underline under the
-         title text. Personal cards share the same treatment. */
-      #games { padding-top: 40px; padding-bottom: 36px; }
-      .grid { display: grid; grid-template-columns: 1fr; }
-      .card, .personal-card {
-        --tint: color-mix(in srgb, var(--card-accent, var(--accent)) 13%, #ffffff);
-        --tint-line: color-mix(in srgb, var(--card-accent, var(--accent)) 32%, #ffffff);
-        --card-ink: color-mix(in srgb, var(--card-accent, var(--accent)) 82%, #101216);
-        background: var(--tint); border-color: var(--tint-line);
-      }
-      .card .tile-head h3, .personal-card .tile-head h3 {
-        text-decoration: underline;
-        text-decoration-color: var(--card-accent, var(--accent));
-        text-decoration-thickness: 3px;
-        text-underline-offset: 7px;
-        text-decoration-skip-ink: none;
+      /* The accent as a thin separator spanning the card's content width,
+         under the title row. */
+      .card .tile-head, .personal-card .tile-head, .milestone-tile .tile-head {
+        padding-bottom: 12px; margin-bottom: 0;
+        border-bottom: 2px solid var(--card-accent, var(--accent));
       }
       .card .card-links a, .personal-card .card-links a { color: var(--card-ink); }
+      /* Preview first, flush with the card's top and side edges: the card
+         drops its top/side padding and clips the preview to its rounded
+         top corners, so there is no inset cut between title, image, and
+         description. The text below keeps the normal inset. DOM order
+         stays title-first for screen readers; only the visual order of
+         the preview changes. */
+      .card, .personal-card { padding: 0 0 18px; overflow: hidden; }
+      .card .tile-preview, .personal-card .tile-preview { order: -1; }
+      .card .tile-head, .personal-card .tile-head { margin: 20px 28px 0; }
+      .card p.desc, .personal-card p.desc { order: 1; margin: 12px 28px 0; }
+      .card .card-links, .personal-card .card-links { order: 2; margin: 10px 28px 0; }
+
+      /* Milestone: same neutral card, soft red accent. The areas of
+         work read as a short list in the order he worked on them:
+         area name, one short phrase, hairlines between. */
+      #experience { padding-top: 36px; }
+      .milestone-tile {
+        --card-accent: #b4232e;
+        margin-top: 20px; padding-bottom: 12px;
+        color: var(--ink);
+      }
+      .milestone-tile .tile-head { padding-bottom: 10px; }
+      .milestone-tile p.desc { margin-top: 10px; }
+      .milestone-backlog {
+        list-style: none;
+        margin: 6px 0 0; padding: 0;
+      }
+      .milestone-backlog li {
+        display: grid; grid-template-columns: 1fr;
+        column-gap: 16px; padding: 6px 0;
+        align-items: baseline; line-height: 1.45;
+      }
+      .milestone-backlog li + li { border-top: 1px solid var(--line); }
+      .milestone-backlog li:last-child { padding-bottom: 0; }
+      .milestone-backlog .area { font-weight: 600; }
+      .milestone-backlog .area-note {
+        color: var(--muted); font-size: 0.94rem;
+      }
+      @media (min-width: 641px) {
+        .milestone-backlog li { grid-template-columns: 15rem 1fr; }
+      }
+
+      /* Games: preview flush at the top of the card, then title row,
+         description and links at the shared tile spacing. */
+      #games { padding-top: 40px; padding-bottom: 36px; }
+      .grid { display: grid; grid-template-columns: 1fr; }
       .card.flash {
         outline: 3px solid color-mix(in srgb, var(--card-accent, var(--accent)) 60%, #ffffff);
         outline-offset: -3px;
@@ -328,6 +348,18 @@
          loops stay tappable through the toggle so a tap pauses them. */
       .media.playing:has(video[data-kind="trailer"]) .play-toggle { pointer-events: none; }
       .media.playing .play-toggle .play-icon { opacity: 0; }
+      /* Loops autoplay in view, so they need no play button: a tap toggles
+         pause, and the disc only shows on hover/focus, after a manual
+         pause, or when autoplay is off (reduced motion / Save-Data).
+         The trailer keeps its disc. */
+      .media:has(video.card-video:not([data-kind="trailer"])) .play-icon { opacity: 0; }
+      .media:has(video.card-video:not([data-kind="trailer"])) .play-toggle:focus-visible .play-icon,
+      .media.manual-paused .play-icon,
+      body.posters-only .media .play-icon { opacity: 1; }
+      @media (hover: hover) {
+        .media:has(video.card-video:not([data-kind="trailer"])) .play-toggle:hover .play-icon { opacity: 1; }
+      }
+      .play-toggle .play-icon.pause-glyph { padding-left: 0; font-size: 0.78rem; }
 
       /* Technical: flat dark section, terminal previews. */
       .tech { background: var(--term-bg); color: var(--term-ink); }
@@ -370,15 +402,16 @@
       .term-card .card-links a { color: var(--term-green); }
       .tech a:focus-visible { outline-color: var(--term-green); }
 
-      /* Personal: same title underline as the games, quieter colors. */
+      /* Personal: same neutral card and accents as the games, quieter colors. */
       .personal-grid { display: grid; grid-template-columns: 1fr; }
       .personal-card { --card-accent: var(--accent); }
-      .personal-card.warm {
-        --card-accent: #92400e;
-        background: var(--warm-bg); border-color: var(--warm-line);
+      .personal-card.warm { --card-accent: #92400e; }
+      /* Typst link in the canzoniere card's brown accent. */
+      .typst-link {
+        color: var(--card-ink); font-weight: 600; text-decoration: none;
+        text-underline-offset: 3px;
       }
-      .personal-card.warm p.desc { color: #4a3a28; }
-      .typst-love { font-size: 0.82em; color: var(--warm-ink); white-space: nowrap; }
+      .typst-link:hover { text-decoration: underline; }
       /* a real page of the booklet PDF */
       .canzoniere-page {
         margin: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
@@ -435,6 +468,10 @@
         .hero-nav { right: 10px; bottom: 10px; }
         .section { padding-top: 36px; }
         .tile { width: calc(100% - 24px); margin: 10px auto; padding: 20px 18px 8px; }
+        .card, .personal-card { padding: 0 0 16px; }
+        .card .tile-head, .personal-card .tile-head { margin: 18px 18px 0; }
+        .card p.desc, .personal-card p.desc { margin: 10px 18px 0; }
+        .card .card-links, .personal-card .card-links { margin: 10px 18px 0; }
         .tile h3 { font-size: 1.25rem; }
         .tile-head { gap: 10px; }
         .tile-date { font-size: 0.78rem; }
@@ -471,7 +508,7 @@
     </nav>
 
     <header class="hero" id="top" tabindex="0" aria-label="Game trailers. Activate to view the current project; use the arrow keys to change slide.">
-      <h1 class="sr-only">Alberto Lazari — Games &amp; Technical Programming</h1>
+      <h1 class="sr-only">Alberto Lazari</h1>
       <div class="slide active" data-title="Project Prism" data-target="game-project-prism" data-sub="Turn-based JRPG · lead programmer">
         <img class="banner" src="assets/project-prism-poster.jpg" alt="" fetchpriority="high" />
         <video data-src="assets/project-prism-loop.mp4" muted loop playsinline preload="none" aria-label="Project Prism gameplay"></video>
@@ -514,7 +551,7 @@
     <main>
       <div class="wrap">
         <section class="section" id="about" aria-labelledby="about-heading">
-          <h2 id="about-heading" class="intro">Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer.</h2>
+          <h2 id="about-heading" class="intro">Hi, I'm Alberto — C++ programmer, game lover, and CLI tinkerer</h2>
           <ul class="links">
             <li><a href="https://github.com/alberto-lazari" target="_blank" rel="noopener">GitHub</a></li>
             <li><a href="https://www.linkedin.com/in/alberto-lazari/" target="_blank" rel="noopener">LinkedIn</a></li>
@@ -535,18 +572,31 @@
               <h3>Milestone</h3>
               <p class="tile-date">2026</p>
             </div>
-            <div class="tile-preview milestone-preview">
-              <ul class="milestone-areas">
-                <li>Menu UI</li>
-                <li>Online player-profile sync</li>
-                <li>HUD</li>
-                <li>Cross-project photo mode</li>
-                <li>Networked gameplay modes</li>
-              </ul>
-            </div>
             <p class="desc">
-              Game Programmer on an unannounced AA title in Unreal Engine C++20.
+              Game Programmer on an unannounced AA title in Unreal Engine C++20
             </p>
+            <ul class="milestone-backlog">
+              <li>
+                <span class="area">Menu UI and flows</span>
+                <span class="area-note">menus, screens, and the navigation between them</span>
+              </li>
+              <li>
+                <span class="area">Online profile sync</span>
+                <span class="area-note">player profile data kept in sync online</span>
+              </li>
+              <li>
+                <span class="area">HUD</span>
+                <span class="area-note">the in-game interface shown during play</span>
+              </li>
+              <li>
+                <span class="area">Cross-project photo mode</span>
+                <span class="area-note">built for use across projects</span>
+              </li>
+              <li>
+                <span class="area">Networked gameplay modes</span>
+                <span class="area-note">multiplayer modes played over the network</span>
+              </li>
+            </ul>
           </article>
       </section>
 
@@ -555,7 +605,7 @@
             <h2 id="games-heading">Games</h2>
             <span class="rule" aria-hidden="true"></span>
           </div>
-          <p class="section-sub inner">Most playable in the browser or on itch.io, with source on GitHub.</p>
+          <p class="section-sub inner">Most playable in the browser or on itch.io, with source on GitHub</p>
 
           <div class="grid">
             <article class="tile card" id="game-project-prism" style="--card-accent:#6d28d9">
@@ -611,9 +661,9 @@
                 <button type="button" class="play-toggle" aria-label="Play the Still Waiting preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
               </div>
               <p class="desc">
-                  While the cherry pie bakes, stack café objects into the
-                  tallest tower you can. Physics grabbing, spring
-                  stabilization, and live height tracking.
+                  A stacking game about piling café objects into a tower
+                  while a cherry pie bakes. Built in Unity, with physics
+                  grabbing, spring stabilization, and live height tracking.
               </p>
               <p class="card-links">
                   <a href="https://alberto-lazari.itch.io/still-waiting" target="_blank" rel="noopener">Play in browser</a>
@@ -712,7 +762,8 @@
             <h2 id="technical-heading"><span class="prompt" aria-hidden="true">$</span> technical-programming</h2>
             <span class="rule" aria-hidden="true"></span>
           </div>
-          <p class="section-sub inner">Libraries, tools, and other programming projects that aren't games. There isn't much to show in a video, so here's a bit of code from each instead.</p>
+          <p class="section-sub inner">Libraries, tools, and other programming projects that aren't games. There isn't much to show in a video, so here's a bit of code from each instead</p>
+
 
           <div class="tech-grid">
             <article class="tile term-card">
@@ -766,7 +817,7 @@
               <p class="desc">Shell contexts for each project: enter a context, work with its commands and environment, then exit and nothing leaks into your shell.</p>
               <p class="card-links">
                 <a href="https://github.com/alberto-lazari/contx" target="_blank" rel="noopener">GitHub</a>
-                <a href="https://github.com/alberto-lazari/.dotfiles" target="_blank" rel="noopener">.dotfiles</a>
+                <a href="https://github.com/alberto-lazari/.dotfiles/tree/main/contx/contexts" target="_blank" rel="noopener">My contexts</a>
               </p>
             </article>
 
@@ -808,7 +859,7 @@
             <h2 id="personal-heading">Personal</h2>
             <span class="rule" aria-hidden="true"></span>
           </div>
-          <p class="section-sub inner">Smaller things I keep for myself.</p>
+          <p class="section-sub inner">Smaller things I keep for myself</p>
           <div class="personal-grid">
             <article class="tile personal-card warm">
               <div class="tile-head">
@@ -820,9 +871,9 @@
               </figure>
               <p class="desc">
                 I play guitar, and around a campfire is where it matters most,
-                so I typeset a 65-song A5 songbook in Typst
-                <span class="typst-love">(&#9829; Typst)</span>, chords laid
-                out exactly how I want to read them in firelight.
+                so I typeset a 65-song A5 songbook in
+                <a class="typst-link" href="https://typst.app/" target="_blank" rel="noopener">Typst</a>,
+                chords laid out exactly how I want to read them in firelight.
               </p>
               <p class="card-links">
                 <a href="https://github.com/alberto-lazari/canzoniere-me2" target="_blank" rel="noopener">GitHub</a>
@@ -871,6 +922,7 @@
         /* Bad connection or reduced motion: banners only, no video bytes. */
         var postersOnly = reduced || !!conn.saveData ||
           /(^|-)2g$/.test(conn.effectiveType || "");
+        if (postersOnly) document.body.classList.add("posters-only");
 
         function ensureLoaded(video, force) {
           if (!video || (postersOnly && !force) || !video.dataset.src || video.dataset.loaded) return;
@@ -890,6 +942,7 @@
           pauseOthers(video);
           var p = video.play();
           if (p) p.catch(function () {});
+          return p;
         }
 
         /* ---------- nav: transparent over hero, solid after ---------- */
@@ -1054,61 +1107,153 @@
               var video = slides[current].querySelector("video");
               if (heroVisible && !document.hidden) playVideo(video);
               else if (video) video.pause();
+              /* Carousel in view wins over card loops; out of view, the
+                 most visible loop may start. */
+              pickLoop();
             });
           }, { threshold: 0.15 }).observe(hero);
         }
 
         document.addEventListener("visibilitychange", function () {
           var video = slides[current].querySelector("video");
-          if (document.hidden) { if (video) video.pause(); }
-          else if (heroVisible) playVideo(video);
+          if (document.hidden) {
+            if (video) video.pause();
+            loopVideos.forEach(function (v) { stopCard(v); });
+          } else if (heroVisible) playVideo(video);
+          else pickLoop();
         });
 
         show(0);
 
-        /* ---------- game cards: poster first, play on demand ---------- */
+        /* ---------- game cards: loops autoplay in view, one at a time ----------
+           The most visible loop wins (at least 30% of it on screen); the
+           hero carousel wins over every card while it is in view, and a
+           playing trailer wins too. The Project Prism trailer is not a
+           loop and stays manual. Reduced motion / Save-Data / 2g: posters
+           only, tap to play. Tapping a loop pauses it until it leaves and
+           re-enters the viewport, or is tapped again. */
         var cardVideos = Array.prototype.slice.call(document.querySelectorAll("video.card-video"));
+        var loopVideos = cardVideos.filter(function (v) { return v.dataset.kind !== "trailer"; });
+        var trailerVideo = cardVideos.filter(function (v) { return v.dataset.kind === "trailer"; })[0] || null;
+        var loopRatio = new Map();
+        var pickTimer = null;
+
+        function syncToggle(video) {
+          var media = video.closest(".media");
+          var toggle = media && media.querySelector(".play-toggle");
+          if (!toggle || !toggle.dataset.playLabel) return;
+          var playing = !video.paused && !video.ended;
+          toggle.setAttribute("aria-label",
+            playing ? toggle.dataset.playLabel.replace("Play", "Pause") : toggle.dataset.playLabel);
+          if (video.dataset.kind !== "trailer") {
+            var icon = toggle.querySelector(".play-icon");
+            icon.textContent = playing ? "\u275A\u275A" : "\u25B6";
+            icon.classList.toggle("pause-glyph", playing);
+          }
+        }
 
         function stopCard(video) {
           var media = video.closest(".media");
           if (media) media.classList.remove("playing");
           if (!video.paused) video.pause();
           if (video.dataset.kind === "trailer") video.removeAttribute("controls");
+          syncToggle(video);
+        }
+
+        function startLoop(video) {
+          var media = video.closest(".media");
+          media.classList.remove("manual-paused");
+          media.classList.add("playing");
+          ensureLoaded(video);
+          var p = playVideo(video);
+          if (p) p.catch(function () { stopCard(video); });
+          syncToggle(video);
+        }
+
+        function pickLoopNow() {
+          pickTimer = null;
+          if (postersOnly || document.hidden) return;
+          var chosen = null;
+          var best = 0;
+          if (!heroVisible && !(trailerVideo && !trailerVideo.paused)) {
+            loopVideos.forEach(function (v) {
+              var ratio = loopRatio.get(v) || 0;
+              if (ratio >= 0.3 && !v.dataset.manualPause && ratio > best) {
+                best = ratio;
+                chosen = v;
+              }
+            });
+          }
+          loopVideos.forEach(function (v) { if (v !== chosen) stopCard(v); });
+          if (chosen && chosen.paused) startLoop(chosen);
+        }
+
+        /* Debounced, so a fast scroll past several cards loads none of
+           the ones it merely passes. */
+        function pickLoop() {
+          if (pickTimer) clearTimeout(pickTimer);
+          pickTimer = setTimeout(pickLoopNow, 120);
         }
 
         cardVideos.forEach(function (video) {
           var media = video.closest(".media");
           var toggle = media.querySelector(".play-toggle");
-          var playLabel = toggle.getAttribute("aria-label");
+          toggle.dataset.playLabel = toggle.getAttribute("aria-label");
+          if (video.dataset.kind !== "trailer") video.muted = true;
           toggle.addEventListener("click", function () {
+            if (pickTimer) { clearTimeout(pickTimer); pickTimer = null; }
             if (media.classList.contains("playing")) {
               stopCard(video);
-              toggle.setAttribute("aria-label", playLabel);
+              if (video.dataset.kind !== "trailer") {
+                video.dataset.manualPause = "1";
+                media.classList.add("manual-paused");
+              } else {
+                pickLoop();
+              }
               return;
             }
-            toggle.setAttribute("aria-label", playLabel.replace("Play", "Pause"));
+            delete video.dataset.manualPause;
+            media.classList.remove("manual-paused");
             /* An explicit tap plays even on Save-Data / reduced motion. */
             ensureLoaded(video, true);
             media.classList.add("playing");
             if (video.dataset.kind === "trailer") video.setAttribute("controls", "");
-            playVideo(video, true);
+            var p = playVideo(video, true);
+            if (p) p.catch(function () { stopCard(video); });
+            syncToggle(video);
+          });
+          video.addEventListener("play", function () {
+            media.classList.add("playing");
+            syncToggle(video);
           });
           /* Native trailer pause keeps its controls; loops return to poster. */
           video.addEventListener("pause", function () {
-            if (video.dataset.kind !== "trailer") {
-              media.classList.remove("playing");
-              toggle.setAttribute("aria-label", playLabel);
-            }
+            if (video.dataset.kind !== "trailer") media.classList.remove("playing");
+            syncToggle(video);
           });
-          video.addEventListener("ended", function () { stopCard(video); });
+          video.addEventListener("ended", function () {
+            stopCard(video);
+            pickLoop();
+          });
         });
 
         if ("IntersectionObserver" in window) {
           var cardObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
-              if (!entry.isIntersecting) stopCard(entry.target);
+              var video = entry.target;
+              if (video.dataset.kind === "trailer") {
+                if (!entry.isIntersecting) stopCard(video);
+                return;
+              }
+              loopRatio.set(video, entry.intersectionRatio);
+              if (!entry.isIntersecting) {
+                delete video.dataset.manualPause;
+                video.closest(".media").classList.remove("manual-paused");
+                stopCard(video);
+              }
             });
-          }, { threshold: 0 });
+            pickLoop();
+          }, { threshold: [0, 0.3, 0.5, 0.75, 1] });
           cardVideos.forEach(function (v) { cardObserver.observe(v); });
         }
 
