@@ -1,0 +1,150 @@
+/* One tile system for every project: Milestone, Games. */
+.inner { max-width: var(--column); margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.section-head { display: flex; align-items: baseline; gap: 20px; }
+.section-head h2 { margin: 0; }
+.section-head .rule { flex: 1; height: 1px; background: var(--line); align-self: center; }
+.section-head + .section-sub { margin-top: 10px; }
+.section-sub.inner { max-width: var(--column); }
+.tile {
+  display: flex; flex-direction: column;
+  width: min(var(--column), calc(100% - 32px));
+  margin: 12px auto;
+  border: 1px solid var(--line); border-radius: 16px;
+  /* Bottom is tighter than top: the links' own padding and line
+     spacing already add to the visible inset. */
+  padding: 24px 28px 10px;
+  background: #ffffff; scroll-margin-top: 76px;
+}
+.tile-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px; margin-bottom: 14px;
+}
+.tile-date {
+  margin: 0; font-size: 0.88rem; color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  white-space: nowrap; flex-shrink: 0; text-align: right;
+}
+.tile h3 { margin: 0; font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.01em; min-width: 0; }
+.tile-preview { border-radius: 0; overflow: hidden; }
+.tile p.desc { margin: 14px 0 0; max-width: none; font-size: 1.02rem; line-height: 1.6; color: #3d4452; }
+/* Every project link, every section: same type, same treatment.
+   Only the color adapts where the background demands it. */
+.tile .card-links {
+  margin-top: 12px; display: flex; flex-wrap: wrap;
+  gap: 8px 20px; font-size: 0.96rem; font-weight: 600;
+}
+.tile .card-links a {
+  color: var(--accent-ink); text-decoration: none;
+  text-underline-offset: 4px; padding: 4px 0;
+}
+.tile .card-links a:hover { text-decoration: underline; }
+
+/* Light cards (Milestone, Games, Personal): neutral white surface,
+   hairline border, one light fixed shadow. Each project's color
+   lives only in the accents — title, the thin separator under the
+   title row, and links. Dates and body text stay neutral. */
+.card, .personal-card, .milestone-tile {
+  --card-ink: color-mix(in srgb, var(--card-accent, var(--accent)) 90%, #101216);
+  background: #ffffff; border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(23, 26, 33, 0.04), 0 10px 28px -16px rgba(23, 26, 33, 0.16);
+}
+.card .tile-head h3, .personal-card .tile-head h3, .milestone-tile .tile-head h3 {
+  color: var(--card-ink);
+}
+/* The accent as a thin separator spanning the card's content width,
+   under the title row. */
+.card .tile-head, .personal-card .tile-head, .milestone-tile .tile-head {
+  padding-bottom: 12px; margin-bottom: 0;
+  border-bottom: 2px solid var(--card-accent, var(--accent));
+}
+.card .card-links a, .personal-card .card-links a { color: var(--card-ink); }
+/* Preview first, flush with the card's top and side edges: the card
+   drops its top/side padding and clips the preview to its rounded
+   top corners, so there is no inset cut between title, image, and
+   description. The text below keeps the normal inset. DOM order
+   stays title-first for screen readers; only the visual order of
+   the preview changes. */
+.card, .personal-card { padding: 0 0 18px; overflow: hidden; }
+.card .tile-preview, .personal-card .tile-preview { order: -1; }
+.card .tile-head, .personal-card .tile-head { margin: 20px 28px 0; }
+.card p.desc, .personal-card p.desc { order: 1; margin: 12px 28px 0; }
+.card .card-links, .personal-card .card-links { order: 2; margin: 10px 28px 0; }
+
+/* Milestone: same neutral card, soft red accent. The areas of
+   work read as a short list in the order he worked on them:
+   area name, one short phrase, hairlines between. */
+#experience { padding-top: 36px; }
+.milestone-tile {
+  --card-accent: #b4232e;
+  margin-top: 20px; padding-bottom: 12px;
+  color: var(--ink);
+}
+.milestone-tile .tile-head { padding-bottom: 10px; }
+.milestone-tile p.desc { margin-top: 10px; }
+.milestone-backlog {
+  list-style: none;
+  margin: 6px 0 0; padding: 0;
+}
+.milestone-backlog li {
+  display: grid; grid-template-columns: 1fr;
+  column-gap: 16px; padding: 6px 0;
+  align-items: baseline; line-height: 1.45;
+}
+.milestone-backlog li + li { border-top: 1px solid var(--line); }
+.milestone-backlog li:last-child { padding-bottom: 0; }
+.milestone-backlog .area { font-weight: 600; }
+.milestone-backlog .area-note {
+  color: var(--muted); font-size: 0.94rem;
+}
+@media (min-width: 641px) {
+  .milestone-backlog li { grid-template-columns: 15rem 1fr; }
+}
+
+/* Games: preview flush at the top of the card, then title row,
+   description and links at the shared tile spacing. */
+#games { padding-top: 40px; padding-bottom: 36px; }
+.grid { display: grid; grid-template-columns: 1fr; }
+.card.flash {
+  outline: 3px solid color-mix(in srgb, var(--card-accent, var(--accent)) 60%, #ffffff);
+  outline-offset: -3px;
+}
+.card .media { position: relative; aspect-ratio: 16 / 9; background: #101216; }
+.card .media .card-poster, .card .media video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+/* Poster by default; the loop fades in only while playing. */
+.card .media video { opacity: 0; transition: opacity 0.35s ease; }
+.card .media.playing video { opacity: 1; }
+.play-toggle {
+  position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+/* Discreet round play disc: no border, semi-transparent.
+   The toggle itself covers the whole preview, so taps stay easy. */
+.play-toggle .play-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(16,18,22,0.42); border: 0;
+  color: #fff; font-size: 0.95rem; line-height: 1; padding-left: 3px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+.play-toggle:hover .play-icon, .play-toggle:focus-visible .play-icon { background: rgba(16,18,22,0.65); }
+.play-toggle:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+/* While the trailer plays, its native controls need the taps;
+   loops stay tappable through the toggle so a tap pauses them. */
+.media.playing:has(video[data-kind="trailer"]) .play-toggle { pointer-events: none; }
+.media.playing .play-toggle .play-icon { opacity: 0; }
+/* Loops autoplay in view, so they need no play button: a tap toggles
+   pause, and the disc only shows on hover/focus, after a manual
+   pause, or when autoplay is off (reduced motion / Save-Data).
+   The trailer keeps its disc. */
+.media:has(video.card-video:not([data-kind="trailer"])) .play-icon { opacity: 0; }
+.media:has(video.card-video:not([data-kind="trailer"])) .play-toggle:focus-visible .play-icon,
+.media.manual-paused .play-icon,
+body.posters-only .media .play-icon { opacity: 1; }
+@media (hover: hover) {
+  .media:has(video.card-video:not([data-kind="trailer"])) .play-toggle:hover .play-icon { opacity: 1; }
+}
+.play-toggle .play-icon.pause-glyph { padding-left: 0; font-size: 0.78rem; }

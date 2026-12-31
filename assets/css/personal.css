@@ -1,0 +1,52 @@
+/* Personal section and closing links. */
+/* Personal: same neutral card and accents as the games, quieter colors. */
+.personal-grid { display: grid; grid-template-columns: 1fr; }
+.personal-card { --card-accent: var(--accent); }
+.personal-card.warm { --card-accent: #92400e; }
+/* Typst link in the canzoniere card's brown accent. */
+.typst-link {
+  color: var(--card-ink); font-weight: 600; text-decoration: none;
+  text-underline-offset: 3px;
+}
+.typst-link:hover { text-decoration: underline; }
+/* a real page of the booklet PDF */
+.canzoniere-page {
+  margin: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+  background: #fff8ea; padding: 20px;
+}
+.canzoniere-page img {
+  width: min(360px, 100%); height: auto; aspect-ratio: 875 / 1241;
+  border: 1px solid #eadfc6; border-radius: 0;
+  box-shadow: 0 14px 28px -16px rgba(90, 60, 20, 0.45);
+  transform: rotate(-0.6deg); background: #fffdf5;
+}
+/* dotfiles install preview */
+.dot-preview {
+  margin: 0; padding: 16px; flex: 1 1 auto;
+  background: var(--term-bg); color: var(--term-ink);
+  font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; line-height: 1.7;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  min-height: calc(9 * 1.7em + 32px);
+}
+.dot-preview .tok-prompt { color: var(--term-green); font-weight: 600; }
+.dot-preview .ok { color: var(--term-green); }
+.dot-preview .tree { color: var(--term-dim); }
+
+/* Quiet close: a rule, the name, and the three links. No footer band. */
+.closing {
+  margin-top: 48px; padding-top: 24px; padding-bottom: 44px;
+  border-top: 1px solid var(--line);
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px 24px;
+}
+.closing-name { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+.closing-links {
+  display: flex; flex-wrap: wrap; gap: 8px 20px;
+  margin: 0; padding: 0; list-style: none;
+  font-size: 0.96rem; font-weight: 600;
+}
+.closing-links a {
+  color: var(--accent-ink); text-decoration: none;
+  text-underline-offset: 4px; padding: 4px 0;
+}
+.closing-links a:hover { text-decoration: underline; }

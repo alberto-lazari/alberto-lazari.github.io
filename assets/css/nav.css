@@ -1,0 +1,41 @@
+/* Sticky nav over the hero. */
+/* ---------- sticky nav over the hero ---------- */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  transition: background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+  color: #fff; background: transparent;
+}
+.nav-inner {
+  max-width: calc(var(--column) + 48px); margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand {
+  color: inherit; text-decoration: none; font-weight: 700; letter-spacing: -0.01em;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.75), 0 2px 18px rgba(0,0,0,0.55); white-space: nowrap;
+}
+.tabs { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
+.tabs a {
+  position: relative; display: inline-flex; align-items: center;
+  min-height: 38px; padding: 6px 1px;
+  color: inherit; text-decoration: none;
+  font-weight: 600; font-size: 0.95rem;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.75), 0 2px 18px rgba(0,0,0,0.55);
+}
+/* Underline is toggled, never animated: a sliding transform could
+   stick mid-animation when the active tab changed while scrolling. */
+.tabs a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 3px;
+  background: currentColor; opacity: 0;
+}
+/* Hover only where hover exists: on touch, :hover sticks to the
+   last tapped tab and leaves a second, faint underline behind. */
+@media (hover: hover) {
+  .tabs a:hover::after { opacity: 0.4; }
+}
+.tabs a[aria-current="true"]::after { opacity: 1; }
+.nav.scrolled {
+  background: #ffffff; color: var(--ink);
+  box-shadow: 0 1px 0 var(--line);
+}
+.nav.scrolled .brand, .nav.scrolled .tabs a { text-shadow: none; }
+.nav.scrolled .tabs a[aria-current="true"] { color: var(--accent-ink); }

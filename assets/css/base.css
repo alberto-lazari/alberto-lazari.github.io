@@ -1,0 +1,47 @@
+/* Design tokens, reset and shared primitives. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f6f7f9;
+  --ink: #171a21;
+  --muted: #565e6d;
+  --line: #e2e5eb;
+  --accent: #356b2f;
+  --accent-ink: #2b5a27;
+  --warm-ink: #92400e;
+  /* terminal */
+  --term-bg: #0a0d12;
+  --term-panel: #10141c;
+  --term-line: #232b3a;
+  --term-ink: #d7dde8;
+  --term-dim: #8b94a5;
+  --term-green: #4ade80;
+  --tok-kw: #c792ea;
+  --tok-type: #7dd3fc;
+  --tok-str: #fbbf24;
+  --tok-num: #f78c6c;
+  --tok-fn: #82aaff;
+  --gutter: 24px;
+  --column: 920px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+.wrap { max-width: var(--column); margin: 0 auto; padding: 0 24px; }
+a { color: var(--accent-ink); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+video, img { display: block; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+section { scroll-margin-top: 64px; }

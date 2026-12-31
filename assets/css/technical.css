@@ -1,0 +1,41 @@
+/* Technical section: dark terminal previews. */
+/* Technical: flat dark section, terminal previews. */
+.tech { background: var(--term-bg); color: var(--term-ink); }
+.tech-inner { padding: 44px 0 36px; }
+.tech h2 { color: #f2f5fa; font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+.tech h2 .prompt { color: var(--term-green); }
+.tech .section-head .rule { background: var(--term-line); }
+.tech .section-sub { color: var(--term-dim); font-size: 0.95rem; line-height: 1.7; }
+.tech-grid { display: grid; grid-template-columns: 1fr; }
+.term-card { background: var(--term-panel); border-color: var(--term-line); }
+.term-card .tile-date { color: var(--term-dim); }
+.term-card h3 { color: #f2f5fa; font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+.term-card h3::before { content: "./"; color: var(--term-green); }
+.term-card p.desc { color: #a7b0c0; }
+.term-card pre {
+  margin: 0; padding: 16px; background: #0d1119; flex: 1 1 auto;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.92rem; line-height: 1.65; color: var(--term-ink);
+  white-space: pre; overflow-x: auto;
+  min-height: calc(var(--term-lines, 3) * 1.65em + 32px);
+}
+.tok-kw { color: var(--tok-kw); }
+.tok-type { color: var(--tok-type); }
+.tok-str { color: var(--tok-str); }
+.tok-num { color: var(--tok-num); }
+.tok-fn { color: var(--tok-fn); }
+.tok-prompt { color: var(--term-green); font-weight: 600; }
+.tok-hl { background: rgba(74, 222, 128, 0.16); padding: 0 2px; }
+.cursor {
+  display: inline-block; width: 0.62em; height: 1.05em; margin-left: 2px;
+  background: var(--term-green); vertical-align: text-bottom;
+  animation: blink 1.05s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.term-shot { background: #0d1119; }
+.term-shot { padding: 16px; }
+.term-shot img { width: min(480px, 100%); height: auto; aspect-ratio: 888 / 964; margin: 0 auto; }
+.term-card.qrfuzz pre { font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: break-word; }
+.term-card pre .tree { color: var(--term-dim); }
+.term-card .card-links a { color: var(--term-green); }
+.tech a:focus-visible { outline-color: var(--term-green); }
