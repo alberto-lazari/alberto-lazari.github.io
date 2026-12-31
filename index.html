@@ -904,22 +904,79 @@
           /(^|-)2g$/.test(conn.effectiveType || "");
         if (postersOnly) document.body.classList.add("posters-only");
 
+        /* Shared blob cache: carousel and card use the same loop file, but
+           separate <video> elements would range-request it twice. Fetch
+           each loop once, then point every element with that data-src at
+           the same object URL. Object URLs live for the whole page. The
+           Prism trailer stays a direct src so it can stream. */
+        var blobCache = {};
+        function loadLoop(url) {
+          if (!blobCache[url]) {
+            blobCache[url] = fetch(url).then(function (r) {
+              if (!r.ok) throw new Error(r.status);
+              return r.blob();
+            }).then(function (blob) {
+              var objectUrl = URL.createObjectURL(blob);
+              document.querySelectorAll('video[data-src="' + url + '"]').forEach(function (v) {
+                v.dataset.loaded = "1";
+                v.preload = "auto";
+                if (!v.src) { v.src = objectUrl; v.load(); }
+              });
+              return objectUrl;
+            }).catch(function () {
+              /* Fall back to a direct src; a later call may retry. */
+              delete blobCache[url];
+              document.querySelectorAll('video[data-src="' + url + '"]').forEach(function (v) {
+                delete v.dataset.loaded;
+              });
+              throw new Error("loop fetch failed");
+            });
+          }
+          return blobCache[url];
+        }
         function ensureLoaded(video, force) {
           if (!video || (postersOnly && !force) || !video.dataset.src || video.dataset.loaded) return;
           video.dataset.loaded = "1";
-          video.preload = "auto";
-          video.src = video.dataset.src;
-          video.load();
+          if (video.dataset.kind === "trailer" || !window.fetch || !window.URL || !URL.createObjectURL) {
+            video.preload = "auto";
+            video.src = video.dataset.src;
+            video.load();
+            return;
+          }
+          loadLoop(video.dataset.src).catch(function () {
+            if (!video.src) {
+              video.dataset.loaded = "1";
+              video.preload = "auto";
+              video.src = video.dataset.src;
+              video.load();
+            }
+          });
+        }
+        function pauseVideo(video) {
+          if (!video) return;
+          delete video.dataset.wantPlay;
+          if (!video.paused) video.pause();
         }
         /* One video at a time on the whole page: starting one pauses the rest. */
         function pauseOthers(video) {
           document.querySelectorAll("video").forEach(function (v) {
-            if (v !== video && !v.paused) v.pause();
+            if (v !== video) pauseVideo(v);
           });
         }
         function playVideo(video, force) {
           if (!video || (postersOnly && !force)) return;
           pauseOthers(video);
+          video.dataset.wantPlay = "1";
+          ensureLoaded(video, force);
+          if (!video.src) {
+            /* Loop still fetching into the blob cache: play once it lands,
+               unless something else has taken over by then. */
+            return loadLoop(video.dataset.src).then(function () {
+              if (video.dataset.wantPlay) return video.play();
+            }).catch(function () {
+              if (video.dataset.wantPlay && video.src) return video.play();
+            });
+          }
           var p = video.play();
           if (p) p.catch(function () {});
           return p;
@@ -994,7 +1051,7 @@
           slides.forEach(function (slide, j) {
             var video = slide.querySelector("video");
             slide.classList.toggle("active", j === current);
-            if (j !== current && video) video.pause();
+            if (j !== current && video) pauseVideo(video);
           });
           /* Load only this slide and preload the next; the rest wait. */
           ensureLoaded(slides[current].querySelector("video"));
@@ -1080,7 +1137,7 @@
               heroVisible = entry.isIntersecting;
               var video = slides[current].querySelector("video");
               if (heroVisible && !document.hidden) playVideo(video);
-              else if (video) video.pause();
+              else if (video) pauseVideo(video);
               /* Carousel in view wins over card loops; out of view, the
                  most visible loop may start. */
               pickLoop();
@@ -1091,7 +1148,7 @@
         document.addEventListener("visibilitychange", function () {
           var video = slides[current].querySelector("video");
           if (document.hidden) {
-            if (video) video.pause();
+            pauseVideo(video);
             loopVideos.forEach(function (v) { stopCard(v); });
           } else if (heroVisible) playVideo(video);
           else pickLoop();
@@ -1129,7 +1186,7 @@
         function stopCard(video) {
           var media = video.closest(".media");
           if (media) media.classList.remove("playing");
-          if (!video.paused) video.pause();
+          pauseVideo(video);
           if (video.dataset.kind === "trailer") video.removeAttribute("controls");
           syncToggle(video);
         }
