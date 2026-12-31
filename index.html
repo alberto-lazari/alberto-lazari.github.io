@@ -123,26 +123,6 @@
       }
       .slide video { opacity: 0; transition: opacity 0.5s ease; }
       .slide video.ready { opacity: 1; }
-      /* Ken Burns drift on the active slide; banner and loop share the
-         same animation so the loop fades in already aligned. Paused
-         slides keep their transform while fading out (no snap), and
-         show() restarts the incoming slide's drift. */
-      .slide .banner, .slide video {
-        animation: ken-burns 7s cubic-bezier(0.25, 0.1, 0.25, 1) both;
-        animation-play-state: paused;
-      }
-      .slide:nth-child(even) .banner, .slide:nth-child(even) video {
-        animation-name: ken-burns-alt;
-      }
-      .slide.active .banner, .slide.active video { animation-play-state: running; }
-      @keyframes ken-burns {
-        from { transform: scale(1.03) translate(0.6%, 0.4%); }
-        to { transform: scale(1.13) translate(-0.8%, -0.5%); }
-      }
-      @keyframes ken-burns-alt {
-        from { transform: scale(1.13) translate(-0.8%, 0.5%); }
-        to { transform: scale(1.03) translate(0.6%, -0.4%); }
-      }
       /* Caption sits directly on the video: no panel, legibility from shadow. */
       .hero-caption {
         position: absolute; left: 32px; bottom: 28px; z-index: 3;
@@ -518,12 +498,12 @@
         <video data-src="assets/tower-hop-loop.mp4" muted loop playsinline preload="none" aria-label="Tower Hop gameplay"></video>
       </div>
       <div class="slide" data-title="Still Waiting" data-target="game-still-waiting" data-sub="Stack café objects while the pie bakes">
-        <img class="banner" src="assets/still-waiting-poster.jpg" alt="" loading="lazy" />
-        <video data-src="assets/still-waiting-loop.mp4" muted loop playsinline preload="none" aria-label="Still Waiting gameplay"></video>
+        <img class="banner" src="assets/still-waiting-poster.jpg?v=4" alt="" loading="lazy" />
+        <video data-src="assets/still-waiting-loop.mp4?v=4" muted loop playsinline preload="none" aria-label="Still Waiting gameplay"></video>
       </div>
       <div class="slide" data-title="Fruit Basket" data-target="game-fruit-basket" data-sub="Gesture throwing in mixed reality">
-        <img class="banner" src="assets/fruit-basket-poster.jpg" alt="" loading="lazy" />
-        <video data-src="assets/fruit-basket-loop.mp4" muted loop playsinline preload="none" aria-label="Fruit Basket gesture throwing"></video>
+        <img class="banner" src="assets/fruit-basket-poster.jpg?v=3" alt="" loading="lazy" />
+        <video data-src="assets/fruit-basket-loop.mp4?v=3" muted loop playsinline preload="none" aria-label="Fruit Basket gesture throwing"></video>
       </div>
       <div class="slide" data-title="Qubes" data-target="game-qubes" data-sub="Replicated physics over LAN">
         <img class="banner" src="assets/qubes-poster.jpg" alt="" loading="lazy" />
@@ -656,8 +636,8 @@
                 <p class="tile-date">Aug–Sep 2025</p>
               </div>
               <div class="media tile-preview">
-                <img class="card-poster" src="assets/still-waiting-poster.jpg" alt="" loading="lazy" />
-                <video class="card-video" data-src="assets/still-waiting-loop.mp4" muted loop playsinline preload="none" aria-label="Still Waiting gameplay"></video>
+                <img class="card-poster" src="assets/still-waiting-poster.jpg?v=4" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/still-waiting-loop.mp4?v=4" muted loop playsinline preload="none" aria-label="Still Waiting gameplay"></video>
                 <button type="button" class="play-toggle" aria-label="Play the Still Waiting preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
               </div>
               <p class="desc">
@@ -677,8 +657,8 @@
                 <p class="tile-date">Mar–Apr 2025</p>
               </div>
               <div class="media tile-preview">
-                <img class="card-poster" src="assets/fruit-basket-poster.jpg" alt="" loading="lazy" />
-                <video class="card-video" data-src="assets/fruit-basket-loop.mp4" muted loop playsinline preload="none" aria-label="Fruit Basket gesture throwing" style="object-position: center 30%"></video>
+                <img class="card-poster" src="assets/fruit-basket-poster.jpg?v=3" alt="" loading="lazy" />
+                <video class="card-video" data-src="assets/fruit-basket-loop.mp4?v=3" muted loop playsinline preload="none" aria-label="Fruit Basket gesture throwing" style="object-position: center 30%"></video>
                 <button type="button" class="play-toggle" aria-label="Play the Fruit Basket preview"><span class="play-icon" aria-hidden="true">&#9654;</span></button>
               </div>
               <p class="desc">
@@ -1015,12 +995,6 @@
             var video = slide.querySelector("video");
             slide.classList.toggle("active", j === current);
             if (j !== current && video) video.pause();
-          });
-          /* Restart the Ken Burns drift for the incoming slide. */
-          slides[current].querySelectorAll(".banner, video").forEach(function (el) {
-            el.style.animation = "none";
-            void el.offsetWidth;
-            el.style.animation = "";
           });
           /* Load only this slide and preload the next; the rest wait. */
           ensureLoaded(slides[current].querySelector("video"));
